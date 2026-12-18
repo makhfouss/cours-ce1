@@ -52,11 +52,21 @@ main{max-width:860px;margin:0 auto;padding:16px}
 .ni{width:84px;font:inherit;border:3px solid #6c5ce7;border-radius:10px;text-align:center;padding:4px}
 .ni.ok{border-color:#00b894;background:#d5f5ec}.ni.ko{border-color:#d63031;background:#ffe3e3}
 .line{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
-.t4{background:#b8860b}.t12{background:#e84393}.t10{background:#d35400}.t11{background:#8e44ad}.t7{background:#c0392b}.t8{background:#2980b9}.t9{background:#27ae60}.t5{background:#8e44ad}.t6{background:#16a085}
+.t4{background:#b8860b}.t13{background:#6d4c41}.t14{background:#1b6b4a}.t15{background:#c2185b}.t16{background:#7b1fa2}.t17{background:#00897b}.t18{background:#ef6c00}.t19{background:#5d8a1f}.exm{background:#fff8e1;border-radius:12px;padding:8px 12px;margin:8px 0}.exm summary{cursor:pointer;font-weight:bold}.t12{background:#e84393}.t10{background:#d35400}.t11{background:#8e44ad}.t7{background:#c0392b}.t8{background:#2980b9}.t9{background:#27ae60}.t5{background:#8e44ad}.t6{background:#16a085}
 .price{font-size:1.2em;background:#fff8d6;border-radius:14px;padding:10px 14px;margin:8px 0}
 </style></head><body>
 <header><h1 onclick="home()">📖 Je lis, je comprends !</h1><div><span id="tot" class="stars"></span> <button onclick="stats()">📊 Progrès</button> <button onclick="toggleBig()">🔎 Grandes lettres</button></div></header>
 <main id="app"></main>
+<script>var HIST=[];function H(o){HIST.push(o)}</script>
+<script src="histoires.js"></script>
+<script src="noel.js"></script>
+<script src="japon1.js"></script>
+<script src="japon2.js"></script>
+<script src="princes1.js"></script>
+<script src="princes2.js"></script>
+<script src="fees.js"></script>
+<script src="philo.js"></script>
+<script src="animaux.js"></script>
 <script>
 const THEMES=[
  {n:"🔗 Les connecteurs (dans quel ordre ?)",c:"t0"},
@@ -281,6 +291,7 @@ function subj(si){speechSynthesis.cancel();tot();CUR=si;const sb=SUBJ[si];
   list.forEach(([e,k])=>{const b=$(`<button><span>${e.t}</span><span>${"⭐".repeat(S[k]||0)||"☆"}</span></button>`);b.onclick=()=>play(k);c.querySelector(".list").append(b)});
   g.append(c)});
  app.append(g)}
+function sayLong(t){speechSynthesis.cancel();(t.match(/[^.!?»\n]+[.!?»]*\s*/g)||[t]).map(x=>x.trim()).filter(Boolean).forEach(c=>{const u=new SpeechSynthesisUtterance(c);u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u)})}
 function play(k){
  const e=E[k];app.innerHTML="";
  const card=$('<div class="card"></div>');app.append(card);
@@ -289,7 +300,8 @@ function play(k){
  if(e.ins)card.append($(`<p><b>${e.ins}</b></p>`));
  let readTxt=e.text?e.text.replace(/\[\[|\]\]/g,"").replace(/\{\d\}/g,"…"):"";
  if(e.type!="hl"&&e.type!="fill"&&e.text){card.append($(`<div class="text" style="white-space:pre-line">${e.text}</div>`))}
- if(readTxt){const v=$('<button class="btn-voice">🔊 Écouter le texte</button>');v.onclick=()=>say(readTxt);card.append(v)}
+ if(readTxt){const v=$('<button class="btn-voice">🔊 Écouter le texte</button>');v.onclick=()=>readTxt.length>250?sayLong(readTxt):say(readTxt);card.append(v);if(readTxt.length>250){const sb=$('<button class="btn-voice" style="margin-left:8px">⏹️</button>');sb.onclick=()=>speechSynthesis.cancel();card.append(sb)}}
+ if(e.g){const d=document.createElement("details");d.className="card";d.innerHTML="<summary><b>📚 Mots difficiles</b></summary>";e.g.forEach(([w,df])=>{const r=document.createElement("div");r.style.margin="8px 0";r.innerHTML="<b>"+w+"</b> : "+df;d.append(r)});card.append(d)}
  const area=$("<div></div>");card.append(area);
  const msg=$('<div class="msg"></div>');card.append(msg);
  const ok=$('<button class="btn-main">✅ Vérifier</button>');card.append(ok);
@@ -354,9 +366,18 @@ function stepsPart(area,p,g){let mid=p%100?Math.ceil(p/100)*100:(Math.floor(p/10
 R.coins=(e,area)=>coinsPart(area,e.target,e.dens);
 R.num=(e,area)=>{const items=e.gen?e.gen():e.items;const rows=items.map(([pre,a,u,post])=>{const i=$('<input class="ni" inputmode="numeric">');const l=$('<div class="line"></div>');l.append(pre+" ",i," "+u+" "+post);area.append(l);return{i,a}});
  return()=>{let g=true;rows.forEach(r=>{const ok=r.i.value.trim()!==""&&+r.i.value==r.a;r.i.className="ni "+(ok?"ok":"ko");if(!ok)g=false});return g}};
+const EXMON=`<details class="exm"><summary>💡 Voir un exemple : la manette de jeu</summary>
+<p>🎮 J'achète une manette qui coûte <b>67 €</b> et je donne un billet de <b>100 €</b>. Combien d'euros me seront rendus ? <i>(Mets pause et réfléchis !)</i></p>
+<svg viewBox="0 0 320 120" width="100%" style="max-width:360px;background:#e6f4fa;border-radius:12px">
+<text x="20" y="85" font-size="20" font-weight="bold">67 €</text><text x="140" y="85" font-size="20" font-weight="bold">70 €</text><text x="255" y="85" font-size="20" font-weight="bold">100 €</text>
+<path d="M45 68 Q95 20 145 68" fill="none" stroke="#2e86de" stroke-width="3"/><text x="80" y="30" font-size="18" fill="#2e86de" font-weight="bold">3 €</text>
+<path d="M160 68 Q210 20 265 68" fill="none" stroke="#8e44ad" stroke-width="3"/><text x="200" y="30" font-size="18" fill="#8e44ad" font-weight="bold">30 €</text>
+<text x="125" y="112" font-size="20" fill="#27ae60" font-weight="bold">33 €</text></svg>
+<p>Je le fais en <b>deux étapes</b> : je vais de 67 à la dizaine supérieure qui est 70, ça fait <b>3 €</b>, et ensuite de 70 à 100, ça fait <b>30 €</b>. Donc on doit me rendre <b>33 €</b>.</p></details>`;
 R.shop=(e,area)=>{let{o,p,g}=e;
  if(e.gen){const em=["🧸","🚲","📚","🍕","🎮","⚽","👟","🎨","🍦"];o=em[rnd(0,em.length-1)];p=rnd(100,4500);if(e.cents)p=p-p%5;else p=p-p%100+(rnd(0,1)?0:0);if(!e.cents)p=Math.max(100,p-p%100);g=[500,1000,2000,5000,10000].find(x=>x>p)}
  area.append($(`<div class="price">${o} Prix : <b>${eur(p)}</b> &nbsp; Je donne : <b>${eur(g)}</b></div>`));
+ if(e.guided)area.append($(EXMON));
  let chk;if(e.guided)chk=stepsPart(area,p,g);else{const f=field(g-p>=100?g-p:g-p);area.append($("<div class='line'><b>Combien faut-il me rendre ?</b></div>"));const t=$("<div class='line'></div>");t.append(f.el);area.append(t);chk=()=>f.check(g-p)}
  area.append($("<p><b>Rends la monnaie avec des pièces et des billets :</b></p>"));
  const cp=coinsPart(area,g-p);
@@ -437,6 +458,9 @@ G(12,'4 · Au parc',{type:"qcm",ins:"Lis le texte, puis réponds aux questions."
 G(12,"5 · L'anniversaire de Léo",{type:"qcm",ins:"Lis le texte, puis réponds aux questions.",text:"Aujourd'hui, c'est l'anniversaire de Léo. Il a sept ans !\nMaman a préparé un gâteau au chocolat avec sept bougies.\nLéo invite ses copains : Mila, Tom, Nina et Mathis.\nIls arrivent avec des cadeaux : un train, un livre, un ballon et un dessin.\n« Merci beaucoup ! » dit Léo, tout content.\nLes enfants jouent à cache-cache dans le jardin.\nMathis se cache derrière un buisson. Nina le trouve très vite !\nEnsuite, c'est l'heure du gâteau. Léo souffle les bougies.\nTout le monde chante : « Joyeux anniversaire ! »\nLes copains mangent du gâteau. C'est délicieux et c'est rigolo !\nLéo est très heureux. C'est un magnifique anniversaire !",qs:[{q:"Quel âge a Léo aujourd'hui ?",o:['Six ans', 'Sept ans', 'Huit ans'],a:1,clue:'Il a sept ans !'},{q:"Qu'est-ce que maman a préparé ?",o:['Des crêpes', 'Une tarte', 'Un gâteau au chocolat'],a:2,clue:'Maman a préparé un gâteau au chocolat.'},{q:'Qui Léo invite-t-il ?',o:['Mila, Tom, Nina et Mathis', 'Seulement Mila', 'Toute la classe'],a:0,clue:'Léo invite ses copains : Mila, Tom, Nina et Mathis.'},{q:'À quel jeu jouent les enfants dans le jardin ?',o:['Au ballon', 'À cache-cache', 'À chat'],a:1,clue:'Les enfants jouent à cache-cache.'}]});
 G(12,'6 · À la piscine',{type:"qcm",ins:"Lis le texte, puis réponds aux questions.",text:"Le mercredi, la classe de CE1 va à la piscine.\nLes enfants mettent leur maillot de bain dans le vestiaire.\nLéo a un maillot bleu. Mila a un maillot à fleurs jaunes.\nLe maître-nageur s'appelle Julien. Il est très gentil.\n« Aujourd'hui, on va apprendre à mettre la tête sous l'eau ! » dit Julien.\nLes enfants entrent dans le petit bassin. L'eau n'est pas froide.\nMila plonge la tête. Elle voit ses pieds sous l'eau ! C'est amusant !\nLéo essaie aussi. Au début, il a un peu peur. Mais il y arrive !\nEnsuite, ils jouent avec des frites en mousse et une bouée.\nTom nage comme un petit poisson. Il est très fier !\nÀ la fin, les enfants prennent une douche chaude.\nIls adorent aller à la piscine tous les mercredis !",qs:[{q:'Quel jour la classe va-t-elle à la piscine ?',o:['Le lundi', 'Le mercredi', 'Le samedi'],a:1,clue:'Le mercredi, la classe de CE1 va à la piscine.'},{q:"Comment s'appelle le maître-nageur ?",o:['Julien', 'Tom', 'Mathis'],a:0,clue:"Le maître-nageur s'appelle Julien."},{q:"Qu'est-ce que les enfants vont apprendre aujourd'hui ?",o:['À plonger du plongeoir', "À mettre la tête sous l'eau", 'À nager sur le dos'],a:1,clue:"On va apprendre à mettre la tête sous l'eau !"},{q:'Qui nage comme un petit poisson ?',o:['Léo', 'Mila', 'Tom'],a:2,clue:'Tom nage comme un petit poisson.'}]});
 G(12,'7 · Bientôt les vacances !',{type:"qcm",ins:"Lis le texte, puis réponds aux questions.",text:"Dans deux semaines, c'est les vacances d'été !\nLéo est tout excité. Sa famille va partir à la mer, en Bretagne.\n« On va se baigner dans l'océan ! » dit papa.\n« Et manger des crêpes au caramel ! » ajoute maman.\nMila, elle, part chez sa grand-mère à la campagne.\nElle va voir les vaches, les poules et le gros chien Pixel.\nEn classe, la maîtresse demande : « Que ferez-vous pendant les vacances ? »\nTom lève la main : « Moi, je vais au camping avec mes parents ! »\nNina raconte : « Je vais apprendre à faire du vélo sans les petites roues ! »\nMathis, lui, restera à la maison. Mais son cousin viendra jouer avec lui.\nTous les enfants sont joyeux. L'été arrive bientôt !\nIls pensent déjà aux glaces, aux jeux dehors et aux longues journées de soleil.\nVivement les vacances !",qs:[{q:"Dans combien de temps, c'est les vacances ?",o:['Dans deux jours', 'Dans deux semaines', 'Dans deux mois'],a:1,clue:"Dans deux semaines, c'est les vacances d'été !"},{q:'Où la famille de Léo va-t-elle partir ?',o:['À la montagne', 'À la campagne', 'À la mer, en Bretagne'],a:2,clue:'Sa famille va partir à la mer, en Bretagne.'},{q:'Chez qui Mila va-t-elle pendant les vacances ?',o:['Chez sa grand-mère', 'Chez Tom', 'Chez Léo'],a:0,clue:'Mila part chez sa grand-mère à la campagne.'},{q:"Qu'est-ce que Nina va apprendre à faire ?",o:['Nager', 'Du vélo sans les petites roues', 'Du camping'],a:1,clue:'Je vais apprendre à faire du vélo sans les petites roues !'}]});
+THEMES.push({n:"🐺 Le grand méchant loup",c:"t13"});THEMES.push({n:"🎄 Contes de Noël",c:"t14"});THEMES.push({n:"🎌 Contes du Japon",c:"t15"});THEMES.push({n:"👑 Princesses et princes",c:"t16"});THEMES.push({n:"🧚 Contes de fées",c:"t17"});THEMES.push({n:"🦊 Contes philosophiques",c:"t18"});THEMES.push({n:"🐾 Les animaux",c:"t19"});SUBJ.push({n:"📚 Histoires",c:"t13",th:[13,14,15,16,17,18,19]});
+HIST.forEach(h=>{const qs=h.q.map(([q,o])=>{const c=o[0],sh=shuffle(o);return{q,o:sh,a:sh.indexOf(c)}});
+ E.push({th:h.th||13,t:h.t,type:"qcm",ins:"Lis l'histoire (ou écoute-la avec le bouton 🔊), puis réponds aux questions. Les mots difficiles sont expliqués plus bas.",text:h.p,qs,g:h.g})});
 home();
 
 
