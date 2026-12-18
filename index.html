@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Je lis, je comprends ! CE1</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#6c5ce7">
+<link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:"Comic Sans MS","Trebuchet MS",Verdana,sans-serif;background:linear-gradient(#bfe6ff,#fff7d6);min-height:100vh;color:#2b2b4a;font-size:22px;letter-spacing:.03em}
+body.big{font-size:27px;letter-spacing:.08em;line-height:1.9}
+header{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;background:#6c5ce7;color:#fff;flex-wrap:wrap;gap:8px}
+header h1{margin:0;font-size:1.2em;cursor:pointer}
+button{font:inherit;cursor:pointer;border:none;border-radius:16px;padding:10px 18px;background:#fff;color:#2b2b4a;box-shadow:0 4px 0 #0002}
+button:active{transform:translateY(3px);box-shadow:none}
+main{max-width:860px;margin:0 auto;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.card{background:#fff;border-radius:22px;padding:18px;box-shadow:0 6px 0 #0001}
+.theme{font-size:1.1em;text-align:left;padding:18px;color:#fff}
+.t0{background:#ff7675}.t1{background:#0984e3}.t2{background:#00b894}.t3{background:#e17055}
+.list button{display:flex;justify-content:space-between;width:100%;margin:6px 0;text-align:left}
+.text{background:#fffdf2;border-left:8px solid #fdcb6e;padding:14px 18px;border-radius:12px;line-height:1.8;margin:12px 0}
+.btn-main{background:#00b894;color:#fff;font-size:1.1em}
+.btn-voice{background:#fdcb6e}
+.opt{display:block;width:100%;margin:6px 0;text-align:left;border:3px solid #dfe6e9}
+.opt.sel{border-color:#6c5ce7;background:#eae6ff}
+.opt.ok{border-color:#00b894;background:#d5f5ec}.opt.ko{border-color:#d63031;background:#ffe3e3}
+.w{display:inline-block;padding:0 3px;border-radius:6px;cursor:pointer}
+.w.sel{background:#ffeaa7;outline:2px solid #fdcb6e}.w.ok{background:#b8f0d8}.w.ko{background:#ffc9c9}
+.bank{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+.chip{border:3px solid #6c5ce7;background:#fff}.chip.sel{background:#6c5ce7;color:#fff}.chip.used{opacity:.3}
+.blank{display:inline-block;min-width:130px;border-bottom:4px dashed #6c5ce7;text-align:center;cursor:pointer;padding:0 6px}
+.blank.ok{border-color:#00b894;color:#00b894}.blank.ko{border-color:#d63031;color:#d63031}
+.num{display:inline-block;width:42px;height:42px;line-height:42px;text-align:center;border-radius:50%;background:#6c5ce7;color:#fff;margin-right:10px;flex:none}
+.num.empty{background:#fff;border:3px dashed #6c5ce7}
+.item{display:flex;align-items:center;width:100%;text-align:left;margin:8px 0;border:3px solid #dfe6e9}
+.item.ok{border-color:#00b894}.item.ko{border-color:#d63031}
+.msg{min-height:2em;font-weight:bold;margin:8px 0}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.cat{font-size:.8em;border:3px solid #dfe6e9}.cat.sel{background:#6c5ce7;color:#fff;border-color:#6c5ce7}
+.stars{font-size:1.4em}
+.q{margin:14px 0 4px;font-weight:bold}
+.clue{background:#e8f8f0;padding:8px 12px;border-radius:12px;margin-top:6px}
+</style></head><body>
+<header><h1 onclick="home()">📖 Je lis, je comprends !</h1><div><span id="tot" class="stars"></span> <button onclick="stats()">📊 Progrès</button> <button onclick="toggleBig()">🔎 Grandes lettres</button></div></header>
+<main id="app"></main>
+<script>
+const THEMES=[
+ {n:"🔗 Les connecteurs (dans quel ordre ?)",c:"t0"},
+ {n:"👥 Qui est-ce ? (les substituts)",c:"t1"},
+ {n:"🕵️ Je devine (les inférences)",c:"t2"},
+ {n:"💡 L'idée essentielle",c:"t3"}];
+const E=[
+{th:0,t:"Tanguy a des ennuis",type:"order",ins:"Touche les phrases dans l'ordre où Tanguy a fait les actions.",
+ text:"« Oui, je sais, je suis en retard, Madame Réglécaillet. Je vous prie de bien vouloir m'en excuser. En vérité, je suis tombé dans une bouche d'égouts et j'ai mis une bonne heure à m'en sortir. Après je suis retourné à la maison pour me doucher. J'allais pas revenir à l'école avec un rat dans mon slip, tout de même ?… »",
+ items:["Tanguy est tombé dans une bouche d'égouts.","Tanguy a pris une douche.","Tanguy est en retard à l'école."]},
+{th:0,t:"Pour faire de la magie",type:"order",ins:"Remets les actions dans l'ordre.",
+ text:"Pour faire de la magie, il faut apprendre les formules magiques (abracadabra par exemple) mais seulement si on possède déjà une baguette et un chapeau haut de forme. Ensuite il faut prononcer les formules très vite en évitant de respirer. Si vous y arrivez, alors vous êtes prêts à faire disparaître n'importe quel objet.",
+ items:["posséder une baguette et un chapeau haut de forme.","apprendre les formules magiques.","prononcer les formules très vite en évitant de respirer."]},
+{th:0,t:"Récréation",type:"fill",ins:"Complète le texte avec les mots proposés.",
+ text:"{0} Chloé, Tom et Gilou jouent au ballon dans la cour. {1} un grand costaud du CM2 arrache le ballon des mains de Chloé. {2} Tom et Gilou se jettent à sa poursuite.",
+ bank:["Soudain","Ce matin-là","Aussitôt"],ans:["Ce matin-là","Soudain","Aussitôt"]},
+{th:0,t:"Le chacal et le hérisson",type:"fill",ins:"Complète le texte. Attention : un mot est en trop !",
+ text:"{0}, le hérisson dit au chacal : « Viens avec moi, j'ai vu un jardin avec beaucoup de légumes. » Le chacal, qui avait très faim, suivit le hérisson. {1} du jardin, ils se demandèrent comment entrer. Ils cherchèrent et trouvèrent l'entrée du potager. {2}, les voilà entrés.",
+ bank:["Encore","Un jour","Près","Enfin"],ans:["Un jour","Près","Enfin"]},
+{th:0,t:"La lessive autrefois",type:"order",ins:"Remets les étapes dans l'ordre.",
+ text:"Autrefois, on lavait le linge à la main. Pour laver les draps, il fallait beaucoup de temps et de courage !",
+ items:["On faisait d'abord tremper le linge dans un grand baquet, puis on le mettait à bouillir dans une lessiveuse.","Au bout d'une heure, on retirait l'eau et on chargeait la lessiveuse sur une brouette pour l'emporter au lavoir.","Au lavoir, on frottait le linge avec une brosse, on le rinçait, puis on le tapait avec un battoir.","Une fois le linge lavé, il fallait encore l'étendre pour le faire sécher, puis le repasser."]},
+{th:0,t:"Le thaumatrope",type:"order",ins:"Remets les actions dans l'ordre de la réalisation.",
+ text:"Le thaumatrope est un disque avec un dessin différent sur chaque face. Pour en fabriquer un, il te faut : du carton, des ciseaux, des feutres, un crayon, 2 élastiques.",
+ items:["Découpe d'abord un cercle dans une feuille de papier cartonné.","Dessine ensuite un oiseau sur une face puis les barreaux d'une cage sur l'autre.","Perce enfin un trou de chaque côté et attache-y les élastiques.","Ton thaumatrope est terminé. Fais rouler les élastiques et observe l'oiseau."]},
+{th:1,t:"Ali Baba",type:"qcm",
+ text:"- Ali Baba, tu as tué les quarante voleurs ?\n- Non, c'est Morgane mon esclave. Elle a découvert qu'ils étaient cachés dans les outres d'huile. Elle les a noyés et a tué leur chef.",
+ qs:[{q:"Le mot « ils » représente :",o:["Ali Baba et Morgane","le chef","les quarante voleurs"],a:2}]},
+{th:1,t:"Le tisserand",type:"hl",ins:"Touche les mots qui parlent du petit TISSERAND (pas de sa femme).",
+ text:"[[Un petit tisserand]] était marié à une femme d'une grande méchanceté. Celle-ci traitait [[son mari]] avec dureté : tout ce qu'[[il]] disait ou faisait la mettait immédiatement en colère. [[Le petit tisserand]] était très malheureux. [[Il]] se rendait souvent dans une caverne. Et là, loin de tous, [[le pauvre homme]] pleurait."},
+{th:1,t:"Le joueur de flûte",type:"hl",ins:"Touche les mots qui parlent des RATS.",
+ text:"[[Les rats]] avaient envahi la ville de Hamelin. Le joueur de flûte [[les]] attira hors de la ville et [[les]] noya dans le fleuve. Mais le maire ne voulut pas donner la récompense au jeune homme."},
+{th:1,t:"La coccinelle",type:"qcm",ins:"Choisis le mot qui convient.",
+ text:"La coccinelle est un insecte de 5 à 8 mm de long. … peut être de couleur rouge ou noire. … est rouge avec sept points noirs. Plus … sont rouges, plus elles sont âgées. Il … existe trois mille espèces dans le monde.",
+ qs:[{q:"… peut être de couleur rouge ou noire.",o:["Il","Elles","Elle"],a:2},{q:"… est rouge avec sept points noirs.",o:["La plus commune","Le plus commun","Les plus"],a:0},{q:"Plus … sont rouges, plus elles sont âgées.",o:["il","elles","elle"],a:1},{q:"Il … existe trois mille espèces.",o:["y","en","elle"],a:0}]},
+{th:1,t:"La fillette et le monstre",type:"fill",ins:"Qui parle ? Complète avec les mots.",
+ text:"- Je serai Rafara ta fille, répondit {0}. Mais {1} n'avait nullement l'intention de traiter Rafara comme sa fille chérie. Il l'enferma dans son antre et {2} gava de nourritures. Son projet était de la déguster lorsqu'{3} serait bien grasse.",
+ bank:["la fillette","le monstre","la","elle"],ans:["la fillette","le monstre","la","elle"]},
+{th:2,t:"Qui a cassé la vitre ?",type:"qcm",
+ text:"La vitre a volé en éclats, les enfants se sont sauvés à toute allure. La partie de foot est terminée.",
+ qs:[{q:"Qu'est-ce qui a cassé la vitre ?",o:["Un ballon","Un oiseau","La neige"],a:0,clue:"Indices : « partie de foot », « les enfants se sont sauvés »."}]},
+{th:2,t:"De qui s'agit-il ?",type:"qcm",
+ text:"Il avait, à la place des yeux, deux gros morceaux de charbon, une carotte en guise de nez et sa bouche était faite d'un vieux râteau. Sous le soleil de l'après-midi, il commençait à fondre.",
+ qs:[{q:"De qui s'agit-il ?",o:["Un bonhomme de neige","Un clown","Un robot"],a:0,clue:"Indices : « carotte en guise de nez », « charbon », « il commençait à fondre »."}]},
+{th:2,t:"Alphonse et la petite souris",type:"qcm",
+ text:"Il n'y a pas d'école ce matin : on est mercredi. Mais Alphonse se réveille à la même heure que d'habitude. Il glisse sa main sous l'oreiller, et pousse un cri de joie : la petite souris est passée !",
+ qs:[{q:"Qu'est-il arrivé à Alphonse ?",o:["Il a perdu une dent et la souris lui a laissé un cadeau","Il est en retard","Il est malade"],a:0,clue:"Indices : « sous l'oreiller », « la petite souris est passée »."}]},
+{th:2,t:"Le lièvre",type:"qcm",
+ text:"Un grand bruit claque ! Le lièvre, effrayé, détale et fuit à toute allure. Quand le deuxième coup retentit, il sent les plombs lui frôler les oreilles.",
+ qs:[{q:"De qui le lièvre a-t-il peur ?",o:["D'un chasseur","D'un renard","D'un orage"],a:0,clue:"Indices : « grand bruit », « coup », « plombs »."}]},
+{th:2,t:"À la plage",type:"qcm",
+ text:"Paul ouvre le parasol, déroule sa serviette, enfile son maillot de bain. Il entraîne avec lui sa petite sœur qui a terminé son château de sable.",
+ qs:[{q:"Où sont Paul et sa petite sœur ?",o:["À la montagne","À la plage","À l'école"],a:1,clue:"Indices : « parasol », « maillot de bain », « château de sable »."}]},
+{th:2,t:"Quelle saison ?",type:"qcm",
+ text:"« Quel beau froid il fait aujourd'hui ! dit le Bonhomme de neige. Tout mon corps en craque de plaisir. Et ce vent cinglant, comme il vous fouette agréablement ! »",
+ qs:[{q:"En quelle saison sommes-nous ?",o:["L'été","L'hiver","Le printemps"],a:1,clue:"Indices : « froid », « Bonhomme de neige »."}]},
+{th:2,t:"Yvan, Richard, Juliette…",type:"qcm",
+ text:"Un jour, Yvan revenait bredouille de la forêt. Il vit au loin une vieille dame qui portait une cruche pleine de lait. Pour tester son adresse, il tira et la cruche se brisa.",
+ qs:[{q:"Qui est Yvan ?",o:["Un chasseur","Un laitier","Un chevalier"],a:0,clue:"Indices : « bredouille de la forêt », « il tira »."},
+     {q:"Juliette est restée toute la journée à la plage sans chapeau. Le soir, elle a mal à la tête et les joues rouge écarlate. Que lui est-il arrivé ?",o:["Un coup de soleil","Elle est tombée","Elle a mangé trop de glace"],a:0},
+     {q:"Le sprint commence. Richard déborde le peloton et passe la ligne en roue libre. Quel sport pratique-t-il ?",o:["Le football","Le cyclisme","La natation"],a:1}]},
+{th:3,t:"Le scooter de Jérémy",type:"qcm",
+ text:"Depuis la rentrée, Jérémy va au lycée en scooter. Ce soir, il file à toute allure sur le boulevard quand, brusquement, une Clio blanche débouche de la rue Paul Bert. Pour l'éviter, Jérémy donne un coup de guidon et perd l'équilibre. Son scooter s'affale sur la route.",
+ qs:[{q:"De qui on parle ?",o:["Paul Bert","Jérémy","Jérémy et Paul Bert"],a:1},{q:"Quand cela se passe ?",o:["Le matin","À midi","Le soir"],a:2},{q:"De quoi on parle ?",o:["Jérémy est pris dans un embouteillage","Jérémy a eu un accident","Jérémy est bloqué dans une manifestation"],a:1}]},
+{th:3,t:"Gaëtan de toutes les couleurs",type:"qcm",
+ text:"Dès qu'il est assis en classe, Gaëtan sort la boîte de feutres que sa grand-mère lui a donnée. Sur son cahier, Gaëtan se met à dessiner avec le feutre vert. Il fait le portrait de sa voisine : des nattes vertes, des yeux verts, un nez vert, une bouche verte avec une langue verte.",
+ qs:[{q:"De qui on parle ?",o:["D'une maîtresse","D'un élève","D'une grand-mère"],a:1},{q:"Où cela se passe ?",o:["À l'école","Au centre de loisirs","À la maison"],a:0},{q:"De quoi on parle ?",o:["Du cours de dessin","Des occupations de Gaëtan pendant la classe","De la colère de la voisine"],a:1}]},
+{th:3,t:"Les sentiments",type:"qcm",
+ text:"Tom : « Cher Père Noël, j'ai été très surpris par le cadeau. Une dînette ? A mon âge ? Je pense que vous vous êtes moqué de moi et je vais jeter ce cadeau ridicule à la poubelle. Je ne vous remercie pas. »\nMarie : « Cher Père Noël, super extra ton colis avec l'ordinateur ! Toutes mes copines veulent venir chez moi pour l'essayer. Je te remercie beaucoup. »",
+ qs:[{q:"Tom éprouve de la…",o:["joie","peur","colère","tristesse"],a:2},{q:"Marie éprouve de la…",o:["joie","peur","colère","tristesse"],a:0}]},
+{th:3,t:"Conseils de cuisine",type:"cls",ins:"Pour chaque conseil, choisis : hygiène 🧼 ou sécurité 🛑 ?",cats:["🧼 Hygiène","🛑 Sécurité"],
+ items:[["Lave-toi les mains et mets un tablier.",0],["Attention aux couteaux ! Tiens-les la pointe en bas.",1],["Place les casseroles avec le manche sur le côté.",1],["Ne mets pas tes doigts dans les préparations : utilise une cuillère.",0],["Pour les plats très chauds, demande l'aide d'un adulte.",1],["Ne laisse pas traîner les ingrédients à la chaleur : remets-les au frigo.",0],["Nettoie bien les ustensiles et laisse la cuisine propre.",0]]},
+{th:3,t:"Les dinosaures",type:"cls",ins:"De quoi parle chaque phrase ?",cats:["🥩 Nourriture","🥚 Reproduction","🦖 Classification"],
+ items:[["Les dinosaures étaient des reptiles qui ont disparu de la Terre.",2],["Ils étaient herbivores ou carnivores.",0],["La femelle pondait des œufs d'où sortaient les petits.",1]]},
+{th:3,t:"Les canards",type:"cls",ins:"De quoi parle chaque phrase ?",cats:["🍽️ Nourriture","🥚 Reproduction","🦆 Déplacement","🏠 Habitat"],
+ items:[["Les canards se nourrissent d'herbes aquatiques et d'insectes.",0],["Au printemps, les couples cherchent un endroit pour abriter leur nid.",3],["La femelle pond 6 à 10 œufs qu'elle couve pendant 25 jours.",1],["Les canards sont aussi à l'aise en vol qu'à la nage.",2]]}
+,
+{th:0,t:"Promenade sous la neige",type:"order",ins:"Remets les endroits dans l'ordre du chemin de Jean.",
+ text:"Jean est en route pour aller chez Julie. Ce matin, il a beaucoup neigé. Aussi Jean décide-t-il de faire d'abord une promenade. Il passe entre la poste et les deux sapins, tourne à droite, passe derrière les maisons de Tom et Laure puis devant l'école avant de traverser la place pour rejoindre la maison de son amie.",
+ items:["Entre la poste et les deux sapins","Il tourne à droite","Derrière les maisons de Tom et Laure","Devant l'école","Il traverse la place","La maison de Julie"]},
+{th:0,t:"Petit Pierre est malade",type:"cls",ins:"Quel jour est arrivé chaque événement ?",cats:["Lundi","Mardi","Mercredi","Jeudi"],
+ text:"Aujourd'hui jeudi, Petit Pierre ne va pas à l'école. Quand il est rentré mardi soir, il avait mal à la tête. Hier matin il avait de la fièvre et sa maman l'a emmené chez le médecin.",
+ items:[["Petit Pierre ne va pas à l'école.",3],["Il avait mal à la tête.",1],["Il avait de la fièvre.",2],["Sa maman l'a emmené chez le médecin.",2]]},
+{th:0,t:"Au village de Damiers",type:"qcm",
+ text:"Au village de Damiers, la vie s'écoule, paisible. Appuyée contre la barrière, Marie fait rentrer ses moutons dans leur enclos. Au bord du ruisseau, Maurice le pêcheur tente d'attraper quelques poissons, tandis que René discute un moment avec Julien sur le chemin. Un petit âne broute tranquillement entre les sapins.",
+ qs:[{q:"Où est Marie ?",o:["Contre la barrière","Au bord du ruisseau","Entre les sapins"],a:0},{q:"Où est Maurice ?",o:["Sur le chemin","Au bord du ruisseau","Contre la barrière"],a:1},{q:"Où est le petit âne ?",o:["Entre les sapins","Dans l'enclos","Sur le chemin"],a:0},{q:"Où sont René et Julien ?",o:["Au bord du ruisseau","Sur le chemin","Entre les sapins"],a:1}]},
+{th:0,t:"Le bonhomme en dessin (poésie)",type:"order",ins:"Les strophes sont mélangées. Remets-les dans l'ordre.",
+ text:"Strophe 1 : « Ensuite, sous le beau rond, un autre rond… on peut y mettre des boutons ».\nStrophe 2 : « Dessine d'abord deux petits ronds dans un grand rond… pour chaque oreille, une boucle ».\nStrophe 3 : « Et enfin, deux traits vers le haut pour les bras… et voici un joli bonhomme ».",
+ items:["Dessine d'abord deux petits ronds dans un grand rond. (la tête)","Ensuite, sous le beau rond, un autre rond. (le corps)","Et enfin, deux traits pour les bras et deux jambes. (bras et jambes)"]},
+{th:0,t:"La naissance des canards",type:"qcm",
+ text:"Maman cane couve les œufs qu'elle a pondus il y a 3 jours. La veille, elle avait préparé cet endroit douillet. Nous sommes le 10 mars.",
+ qs:[{q:"Quel jour a-t-elle pondu ses œufs ?",o:["Le 7 mars","Le 9 mars","Le 13 mars"],a:0},{q:"Quel jour a-t-elle préparé son nid ?",o:["Le 8 mars","Le 6 mars","Le 4 mars"],a:1}]},
+{th:0,t:"Il y a un cauchemar dans mon placard",type:"order",ins:"Remets la suite du texte dans l'ordre.",
+ text:"Autrefois, il y avait un cauchemar dans mon placard, aussi, avant d'aller dormir je fermais soigneusement la porte.",
+ items:["Une nuit, j'ai décidé de me débarrasser, une fois pour toutes, de mon cauchemar.","Dès que la chambre fut dans le noir, je l'entendis glisser vers moi.","J'allumai alors brusquement la lumière et le surpris assis au milieu de mon lit."]},
+{th:0,t:"Madame Jeanne la lavandière",type:"order",ins:"Remets les étapes du trajet de Madame Jeanne dans l'ordre.",
+ text:"Madame Jeanne remonte le sentier venant du lavoir. Arrivée en haut, elle prit le chemin de droite qui suit le bord de la rivière puis tourna à gauche à la tour Blanche. Elle longea la muraille, tourna à droite et alla déposer un ballot à l'hospice. Puis, elle se faufila dans l'étroite ruelle entre l'hospice et l'hôtel de ville, remonta la Grand-Rue le long de la cathédrale et traversa la place pour entrer dans l'auberge.",
+ items:["Elle part du lavoir","Elle tourne à gauche à la tour Blanche","Elle longe la muraille et va à l'hospice","Elle passe dans la ruelle entre l'hospice et l'hôtel de ville","Elle remonte la Grand-Rue le long de la cathédrale","Elle entre dans l'auberge"]},
+{th:0,t:"Renard et les poissons",type:"fill",ins:"Remplace les mots par ceux de la liste.",
+ text:"Un matin, {0} maître Renard sort de son repaire, il voit que la neige est tombée. « Il faut bien que je trouve de quoi me nourrir », pense-t-il. {1}, il entend un drôle de bruit. {2}, une délicieuse odeur de poisson vient lui chatouiller les narines. Renard galope {3} chemin.",
+ bank:["Au même instant","Tout à coup","en direction du","au moment où"],ans:["au moment où","Tout à coup","Au même instant","en direction du"]},
+{th:0,t:"Du lavoir au lave-linge",type:"order",ins:"Simone est née en 1928. Remets ses souvenirs dans l'ordre.",
+ text:"Simone raconte comment la façon de laver le linge a changé tout au long de sa vie.",
+ items:["Quand j'avais 7 ans, ma mère allait au lavoir une fois par semaine.","À la naissance de mon troisième enfant, je me suis équipée d'une machine qui essorait le linge.","Après mon mariage, nous avons acheté une machine à laver avec un moteur.","Maintenant, je suis arrière-grand-mère : mon lave-linge est entièrement automatique."].slice(0,0).concat(["Quand j'avais 7 ans, ma mère allait au lavoir une fois par semaine.","Après mon mariage, nous avons acheté une machine à laver avec un moteur.","À la naissance de mon troisième enfant, je me suis équipée d'une machine qui essorait le linge.","Maintenant, je suis arrière-grand-mère : mon lave-linge est entièrement automatique."])},
+{th:1,t:"Le bouton d'or",type:"hl",ins:"Touche les mots qui parlent des PÉTALES.",
+ text:"Le bouton d'or est une petite fleur qui pousse au printemps. On le trouve dans les prairies. Il est composé de cinq pétales fins et fragiles. [[Ils]] sont tout jaunes et brillants. On a l'impression qu'[[ils]] sont couverts d'or."},
+{th:1,t:"Le vieil homme Machin",type:"cls",ins:"Que représente le mot souligné ?",cats:["Le vieil homme","Les animaux","Les machines"],
+ text:"Un très vieil homme s'appelait Machin. Il était si vieux que lui-même ne connaissait pas son âge. Il avait sauvé tous les animaux en les faisant monter dans sa grande machine flottante. Depuis, il passait son temps à en inventer d'autres, mais il ne s'en servait pas.",
+ items:[["Il (était si vieux)",0],["lui-même",0],["Il (avait sauvé)",0],["les (faisant monter)",1],["il (passait son temps)",0],["en (inventer)",2],["d'autres",2],["en (s'en servait)",2]]},
+{th:1,t:"Céline et Pierre",type:"cls",ins:"De qui parle-t-on ?",cats:["Céline","Pierre","Pierre et Céline"],
+ text:"Céline entraîne son frère sur le chemin. Les jumeaux ressentent une impression étrange : comme si quelqu'un les surveillait. Ils croient entendre une clochette. Pierre se penche vers sa sœur : « Je n'aurai jamais dû partir avec toi ! »",
+ items:[["son frère",1],["Les jumeaux",2],["les (surveillait)",2],["Ils",2],["sa sœur",0],["Je",1],["toi",0]]},
+{th:1,t:"La petite fille aux pieds nus",type:"cls",ins:"Que représente chaque mot ?",cats:["La petite fille","Les chaussures"],
+ text:"Une pauvre petite fille marchait pieds nus dans la rue. Lorsqu'elle était sortie ce matin, elle avait de vieilles chaussures, mais beaucoup trop grandes. Aussi les perdit-elle. Un méchant gamin s'enfuyait emportant l'une d'elles. La malheureuse enfant n'avait plus rien pour protéger ses petits petons.",
+ items:[["une pauvre petite fille",0],["elle (était sortie)",0],["de vieilles chaussures",1],["les (perdit-elle)",1],["l'une d'elles",1],["la malheureuse enfant",0]]},
+{th:1,t:"Le secret",type:"cls",ins:"Que désigne chaque mot ?",cats:["Ma main","Les choses du trésor"],
+ text:"Sur le chemin près du bois, j'ai trouvé tout un trésor : une coquille de noix, une sauterelle en or, un arc-en-ciel. Dans ma main je les ai pris et je l'ai tenue fermée. Le dimanche, je l'ai rouverte. Mais il n'y avait plus rien !",
+ items:[["un trésor",1],["l'(ai tenue)",0],["les (ai pris)",1],["l'(ai rouverte)",0]]},
+{th:1,t:"Le lièvre et le Grand Génie",type:"cls",ins:"De qui parle-t-on ?",cats:["Le lièvre","Le Grand Génie"],
+ text:"Un jour le lièvre s'en alla trouver le Grand Génie de la brousse et lui dit : « Ô Grand Génie ! Toi qui veilles sur tous les habitants, je veux te demander quelque chose. Je veux que tu augmentes la puissance de ma cervelle. »",
+ items:[["le lièvre",0],["Grand Génie",1],["lui (dit)",1],["Toi",1],["je",0],["tu",1],["ma",0]]},
+{th:1,t:"La pie Aglaé",type:"cls",ins:"Que désignent ces mots ?",cats:["Aglaé la pie","M. Léon","Les cuillers"],
+ text:"La pie Aglaé a volé les cuillers en argent de M. Léon. La coquine les a cachées dans son nid. Le vieux ronchon est furieux : il a promis une récompense à celui qui les reprendra à ce satané oiseau.",
+ items:[["La coquine",0],["Le vieux ronchon",1],["il",1],["les (a cachées)",2],["ce satané oiseau",0]]},
+{th:1,t:"L'alouette et la pâquerette",type:"cls",ins:"De qui parle-t-on ?",cats:["L'alouette","La pâquerette"],
+ text:"L'alouette dirigea son vol vers le gazon, auprès de la pauvre pâquerette. Effrayée de joie, celle-ci ne savait plus que penser. Le petit oiseau se mit à sautiller autour d'elle. Le volatile l'embrassa de son bec, puis il remonta dans le ciel. Elle était bien la reine du jardin !",
+ items:[["celle-ci",1],["Le petit oiseau",0],["elle (autour d'elle)",1],["Le volatile",0],["il",0],["la reine du jardin",1]]},
+{th:1,t:"Le cheval et le renard",type:"fill",ins:"Complète avec les mots encadrés.",
+ text:"Sur son chemin, le cheval rencontra le renard qui {0} demanda pourquoi {1} avait ainsi la tête basse. « Hélas ! dit {2}, mon maître a oublié les années où j'ai travaillé. Parce que {3} ne peux plus labourer, {4} me chasse. » « Comme cela, sans consolation ? » s'informa {5}.",
+ bank:["Le renard","lui","mon maître","le cheval","il","je"],ans:["lui","il","le cheval","je","mon maître","Le renard"]},
+{th:1,t:"Le bûcheron, la bûcheronne et les enfants",type:"cls",ins:"Que représente chaque mot ?",cats:["La bûcheronne","Le bûcheron","Les enfants"],
+ text:"La bûcheronne et son mari étaient en pleurs : « Où sont mes enfants ! » criait-elle. Elle le dit si haut que les enfants, l'ayant entendue, se mirent à crier tous ensemble : « Nous voilà ! » Le père courut leur ouvrir. « Que je suis bien aise de vous revoir ! » « Vous êtes las, venez que je vous débarbouille », soupira la brave femme.",
+ items:[["son mari",1],["elle (criait-elle)",0],["l' (l'ayant entendue)",0],["tous",2],["Nous",2],["Le père",1],["vous (de vous revoir)",2],["je (je vous débarbouille)",0]]},
+{th:2,t:"Léo et sa famille",type:"qcm",
+ text:"« Papa, Papa ! J'ai vu un super vélo et une toupie ! J'espère que le Père Noël va me les apporter ! » Les parents se contentent de sourire à leurs enfants. Ils paient leurs achats et rentrent à la maison.",
+ qs:[{q:"Où se trouve la famille de Léo ?",o:["Dans un magasin de jouets","À la plage","À l'école"],a:0,clue:"Indices : « vélo », « toupie », « paient leurs achats »."}]},
+{th:2,t:"Les chevaux",type:"qcm",
+ text:"Les chevaux ont dépassé le poteau d'arrivée : 2-7-9. L'oncle de Christophe déchire ses billets : il a encore perdu. Et en plus il pleut ! Il n'y a plus qu'à rentrer à la maison.",
+ qs:[{q:"Où la scène se passe-t-elle ?",o:["Au théâtre","Au champ de courses","À la banque","À la ferme"],a:1,clue:"Indices : « chevaux », « poteau d'arrivée », « billets »."}]},
+{th:2,t:"Tipou, Patapou et les autres",type:"qcm",
+ text:"Tipou et Patapou, deux amis de longue date, voyagent de tête en tête, à la recherche de la chevelure parfaite. Ils découvrent dans la classe de CP plein de jolies têtes à chatouiller !",
+ qs:[{q:"Qui sont Tipou et Patapou ?",o:["Des poux","Des enfants","Des coiffeurs"],a:0,clue:"Indices : « de tête en tête », « chevelure », « têtes à chatouiller »."},
+ {q:"« A mes élèves, j'apprends les bonnes manières ! Se tenir bien assis. Lever la patte. Se brosser les crocs. Ne jamais manger de grand-mère. » Qui sont les élèves ?",o:["Des loups","Des chats","Des enfants"],a:0},
+ {q:"« Ils volettent au printemps dans les jardins. On les chasse avec un filet. Leurs ailes poudrées sont multicolores. » Qui sont-ils ?",o:["Des oiseaux","Des papillons","Des mouches"],a:1},
+ {q:"« La lune brille. Les deux aiguilles se rejoignent en haut de la pendule : c'est l'heure à laquelle le vampire sort de son château. » Quelle heure est-il ?",o:["Midi","Minuit","Six heures"],a:1}]},
+{th:3,t:"Lucky Luke",type:"qcm",
+ text:"Lucky Luke est un cow-boy solitaire. Son fidèle compagnon, Jolly Jumper, est un cheval qui parle, rit et fait des farces. Rantanplan est un chien stupide. Lucky Luke tire plus vite que son ombre. Les frères Dalton attaquent sans cesse des banques.",
+ qs:[{q:"Que dit-on de Lucky Luke ?",o:["C'est un dessinateur","C'est un cow-boy","C'est un explorateur"],a:1},{q:"Que dit-on de Jolly Jumper ?",o:["C'est un animal stupide","C'est un animal intelligent","C'est un chien"],a:1},{q:"Que dit-on de Rantanplan ?",o:["C'est un animal stupide","C'est un animal intelligent","C'est un spécialiste des albums"],a:0},{q:"Lucky Luke est…",o:["très élégant","très adroit au tir","habillé en noir"],a:1},{q:"Que sont les Dalton ?",o:["De charmants garçons","Des bandits","Des amis inséparables"],a:1}]},
+{th:3,t:"Les mammifères",type:"cls",ins:"De quoi parle chaque phrase ?",cats:["🍽️ Nourriture","🌍 Apparition sur terre","🥚 Reproduction"],
+ items:[["Les mammifères se sont développés après la disparition des dinosaures.",1],["Ils sont insectivores, herbivores ou carnivores.",0],["La femelle porte ses petits dans son corps avant de les mettre au monde.",2]]},
+{th:3,t:"La conquête de l'espace",type:"qcm",
+ text:"Malgré la réussite du premier vol dans l'espace par les Russes en 1961, c'est la fusée américaine Apollo XI qui se pose la première sur la lune le 21 juillet 1969. Les deux astronautes Armstrong et Aldrin sortent de la fusée et plantent le drapeau américain.",
+ qs:[{q:"De qui on parle ?",o:["De deux pilotes de ligne","De deux astronautes"],a:1},{q:"Où cela se passe ?",o:["En Russie","Sur la lune"],a:1},{q:"Quand ?",o:["Le 21 juillet 1969","En 1961"],a:0},{q:"De quoi on parle ?",o:["La vie dans la station spatiale","L'arrivée des premiers hommes sur la lune"],a:1}]},
+{th:3,t:"Le voleur volé",type:"qcm",
+ text:"Dans la forêt, il est midi, Constant le bûcheron arrête de travailler. Il sort de son sac un morceau de fromage, du pain et un superbe saucisson. Cachés derrière un buisson, Renard et Tybert le chat assistent à la scène. « Ce saucisson est bien appétissant ! J'ai une idée, nous allons le lui voler. »",
+ qs:[{q:"De qui on parle ?",o:["Un bûcheron","Deux voleurs","Un bûcheron et deux voleurs"],a:2},{q:"Où ?",o:["À la campagne","En ville","En forêt"],a:2},{q:"Quand ?",o:["Le soir","À midi","L'après-midi"],a:1},{q:"De quoi on parle ?",o:["De la vie de Constant","De l'aide de Renard au bûcheron","De la préparation d'un mauvais coup"],a:2}]},
+{th:3,t:"Astérix",type:"qcm",
+ text:"Jules César, général romain, ne supporte pas qu'un village gaulois lui résiste. Astérix, petit guerrier gaulois, organise la défense. Obélix, livreur de menhirs, aime la chasse aux sangliers et les festins. Panoramix, le druide, prépare la potion magique. Obélix est tombé dans la marmite quand il était petit.",
+ qs:[{q:"Qui est Jules César ?",o:["Le maire du village","Le chef des Romains","Le chef des Gaulois"],a:1},{q:"Qui est Astérix ?",o:["Un guerrier gaulois","Un courageux Romain","Un soldat romain"],a:0},{q:"Qu'aime Obélix ?",o:["Aider les Romains","La bagarre, la chasse et la fête","Être général"],a:1},{q:"Que fait Panoramix ?",o:["Il est ami avec les Romains","Il organise des festins","Il connaît la recette de la potion magique"],a:2},{q:"Pourquoi Obélix ne doit-il plus boire de potion ?",o:["Il est tombé dedans petit : il est déjà très fort","Il n'a pas de marmite","Il doit en boire beaucoup"],a:0}]},
+{th:3,t:"Les sentiments (la Bête)",type:"qcm",
+ text:"Le marchand cueille une rose. Au même moment, une bête si horrible apparaît qu'il est prêt de s'évanouir. Son cœur bat à tout rompre, ses jambes tremblent. « Vous êtes bien ingrat, hurla la bête d'une voix terrible. Vous me volez mes roses ! Il vous faut mourir ! »",
+ qs:[{q:"Le marchand éprouve de la…",o:["joie","peur","colère","tristesse"],a:1},{q:"La bête éprouve de la…",o:["joie","peur","colère","tristesse"],a:2}]},
+{th:3,t:"La petite géante",type:"qcm",
+ text:"Il était une fois deux petites filles très sages, aux yeux en verre et au corps en plastique. Elles vivaient chez une géante qui les aimait mais ne leur donnait jamais rien à manger : seulement de la nourriture imaginaire. Chaque soir, deux géants encore plus grands mettaient la géante dans son lit avec ses deux enfants.",
+ qs:[{q:"Qui sont les deux enfants ?",o:["Des poupées","Des élèves","Des géantes"],a:0},{q:"Où cela se passe ?",o:["Dans une prison","Dans une maison","Dans un restaurant"],a:1},{q:"De quoi on parle ?",o:["D'une petite fille et de ses deux poupées","D'une géante qui mangeait la nourriture de ses enfants","De deux méchants géants"],a:0},{q:"Qui sont les deux grands géants ?",o:["Deux grandes poupées","Les parents de la fillette","Les gardiens de la prison"],a:1}]},
+{th:3,t:"Tchu",type:"qcm",
+ text:"Tchu était un étudiant pauvre, mais doué : il inventait des poèmes et dessinait. Chaque soir, il allait à l'auberge. L'aubergiste, qui avait bon cœur, lui donnait une tasse de thé et un bol de riz. Un soir, Tchu dessina sur le mur de l'auberge.",
+ qs:[{q:"Quel titre convient à ce passage ?",o:["Comment l'aubergiste devint riche","Comment Tchu obtenait ses repas","Comment Tchu rencontra un poète"],a:1}]},
+{th:3,t:"Pivi et Kobo",type:"qcm",
+ text:"Pivi et Kobo sont des oiseaux inséparables. Par une journée chaude, un galet casse la patte de Pivi. Il tombe dans l'eau, est emporté, puis se réveille au pied d'une jeune femme qui le soigne. Il a soif, se traîne jusqu'à la rivière et voit dans l'eau le reflet d'un beau jeune homme.",
+ qs:[{q:"De qui on parle ?",o:["Pivi","Kobo","Une jeune femme"],a:0},{q:"Où cela se passe ?",o:["Dans un pays froid","Dans un pays chaud","Au zoo"],a:1},{q:"De quoi on parle ?",o:["D'une compétition de ricochets","Du mariage de Pivi","De la transformation de Pivi"],a:2},{q:"Qui est le beau jeune homme ?",o:["Un habitant du village","Pivi","Kobo"],a:1}]},
+{th:3,t:"Marie Curie",type:"qcm",
+ text:"Marie Slodowska naît en 1867 à Varsovie. Elle se passionne pour les sciences et étudie à Paris. Elle y rencontre Pierre Curie et l'épouse en 1895. En 1898, ils découvrent le radium. En 1903, ils reçoivent le prix Nobel de physique. En 1906, Pierre meurt dans un accident. Marie continue les recherches. En 1911, elle reçoit le prix Nobel de chimie et devient la première femme professeur à la Sorbonne.",
+ qs:[{q:"Que dit-on de Marie Slodowska ?",o:["C'est une enseignante","C'est une chercheuse","C'est une exploratrice"],a:1},{q:"En 1895, que fait-elle ?",o:["Elle étudie les sciences","Elle devient professeur","Elle se marie"],a:2},{q:"En 1898, que font Pierre et Marie ?",o:["Ils découvrent le radium","Ils lancent une émission de radio","Ils gagnent une couronne"],a:0},{q:"En 1903 ?",o:["Ils obtiennent le prix Nobel","Ils paient le prix des travaux","Ils reçoivent des travaux à finir"],a:0},{q:"En 1906, que lui arrive-t-il, à Pierre ?",o:["Il visite le Panthéon","Il disparaît dans un accident","Il arrête ses recherches"],a:1},{q:"Après la mort de Pierre, que fait Marie ?",o:["Elle arrête ses recherches","Elle poursuit les recherches","Elle pratique l'éducation physique"],a:1},{q:"En 1911 ?",o:["Elle devient la première femme professeur à la Sorbonne","Elle devient la première chimiste","Elle reçoit le prix des professeurs"],a:0}]}
+];
+let S=JSON.parse(localStorage.getItem("ce1")||"{}");
+const app=document.getElementById("app");
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=(h)=>{const d=document.createElement("div");d.innerHTML=h;return d.firstElementChild};
+function save(){localStorage.setItem("ce1",JSON.stringify(S));localStorage.setItem("ce1st",JSON.stringify({ST,DAY}));tot()}
+const _x=JSON.parse(localStorage.getItem("ce1st")||"{}");let ST=_x.ST||{},DAY=_x.DAY||{};
+function fmt(s){return s<60?s+" s":Math.round(s/60)+" min"}
+function stats(){speechSynthesis.cancel();
+ const n=E.length,done=Object.keys(S).length,stars=Object.values(S).reduce((a,b)=>a+b,0);
+ const time=Object.values(ST).reduce((a,b)=>a+b.time,0),fails=Object.values(ST).reduce((a,b)=>a+b.fails,0);
+ let h=`<div class="card"><button onclick="home()">⬅ Retour</button><h2>📊 Les progrès</h2>
+ <div class="grid"><div class="card"><b>${done}/${n}</b><br>exercices réussis</div><div class="card"><b>⭐ ${stars}/${n*3}</b><br>étoiles</div><div class="card"><b>${fmt(time)}</b><br>temps de lecture</div><div class="card"><b>${fails}</b><br>erreurs</div></div>
+ <h3>Par compétence</h3>`;
+ THEMES.forEach(t=>{const l=E.map((e,k)=>k).filter(k=>E[k].th==THEMES.indexOf(t));const d=l.filter(k=>S[k]).length;const s=l.reduce((a,k)=>a+(S[k]||0),0);
+  h+=`<div style="margin:10px 0">${t.n} — ${d}/${l.length} réussis, qualité ${l.length?Math.round(s/(l.length*3)*100):0}%<div style="background:#eee;border-radius:10px;height:18px"><div class="${t.c}" style="width:${d/l.length*100}%;height:18px;border-radius:10px"></div></div></div>`});
+ const hard=Object.entries(ST).filter(x=>x[1].fails>0).sort((a,b)=>b[1].fails-a[1].fails).slice(0,5);
+ h+=`<h3>À retravailler ensemble</h3>`+(hard.length?"<div class=list>":"<p>Rien pour l'instant, bravo ! 🎉</p>");
+ hard.forEach(([k,v])=>h+=`<button onclick="play(${k})"><span>${E[k].t} <small>(${THEMES[E[k].th].n.slice(0,2)})</small></span><span>${v.fails} erreur${v.fails>1?"s":""} ▶</span></button>`);
+ if(hard.length)h+="</div>";
+ const days=Object.keys(DAY).sort().slice(-7);
+ h+=`<h3>7 derniers jours de lecture</h3>`+(days.length?days.map(d=>`<div>${new Date(d).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"short"})} : ${DAY[d].n} exercice${DAY[d].n>1?"s":""}, ${fmt(DAY[d].t)}</div>`).join(""):"<p>Pas encore d'activité.</p>");
+ const todo=E.map((e,k)=>k).filter(k=>S[k]==1||!S[k]).length;
+ h+=`<p><button onclick="if(confirm('Tout effacer ?')){S={};ST={};DAY={};localStorage.clear();stats()}" style="background:#ffe3e3">🗑️ Remettre à zéro</button></p></div>`;
+ app.innerHTML=h}
+function tot(){document.getElementById("tot").textContent="⭐ "+Object.values(S).reduce((a,b)=>a+b,0)}
+function toggleBig(){document.body.classList.toggle("big")}
+function say(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang="fr-FR";u.rate=.85;speechSynthesis.speak(u)}
+let AC;
+function beep(notes,d=.12,type="triangle"){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();notes.forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.value=f;o.connect(g);g.connect(AC.destination);const t=AC.currentTime+i*d;g.gain.setValueAtTime(.2,t);g.gain.exponentialRampToValueAtTime(.001,t+d*1.8);o.start(t);o.stop(t+d*2)})}catch(e){}}
+function win(s){beep([523,659,784,1047,s>1?1319:1047,s>2?1568:1047],.1);confetti(s)}
+function confetti(s){const c=document.createElement("canvas");c.style.cssText="position:fixed;inset:0;pointer-events:none;z-index:99";c.width=innerWidth;c.height=innerHeight;document.body.append(c);const x=c.getContext("2d");const cols=["#ff7675","#fdcb6e","#00b894","#0984e3","#6c5ce7"];
+ const P=Array.from({length:60+40*s},()=>({x:Math.random()*c.width,y:-20-Math.random()*c.height/2,vx:Math.random()*4-2,vy:2+Math.random()*4,r:5+Math.random()*7,c:cols[Math.random()*5|0],a:Math.random()*6,star:Math.random()<.3}));
+ let f=0;(function loop(){x.clearRect(0,0,c.width,c.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.a+=.1;x.fillStyle=p.c;if(p.star){x.font=p.r*3+"px serif";x.fillText("⭐",p.x,p.y)}else{x.save();x.translate(p.x,p.y);x.rotate(p.a);x.fillRect(-p.r,-p.r/2,p.r*2,p.r);x.restore()}});if(++f<150)requestAnimationFrame(loop);else c.remove()})()}
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+function home(){speechSynthesis.cancel();tot();
+ app.innerHTML="<h2>Choisis ton aventure !</h2>";
+ const g=$('<div class="grid"></div>');
+ THEMES.forEach((t,i)=>{const list=E.map((e,k)=>[e,k]).filter(x=>x[0].th==i);
+  const got=list.reduce((a,x)=>a+(S[x[1]]||0),0);
+  const c=$(`<div class="card"><button class="theme ${t.c}" style="width:100%">${t.n}</button><div class="list"></div></div>`);
+  list.forEach(([e,k])=>{const b=$(`<button><span>${e.t}</span><span>${"⭐".repeat(S[k]||0)||"☆"}</span></button>`);b.onclick=()=>play(k);c.querySelector(".list").append(b)});
+  g.append(c)});
+ app.append(g)}
+function play(k){
+ const e=E[k];app.innerHTML="";
+ const card=$('<div class="card"></div>');app.append(card);
+ card.append($(`<button onclick="home()">⬅ Retour</button>`));
+ card.append($(`<h2>${e.t}</h2>`));
+ if(e.ins)card.append($(`<p><b>${e.ins}</b></p>`));
+ let readTxt=e.text?e.text.replace(/\[\[|\]\]/g,"").replace(/\{\d\}/g,"…"):"";
+ if(e.type!="hl"&&e.type!="fill"&&e.text){card.append($(`<div class="text" style="white-space:pre-line">${e.text}</div>`))}
+ if(readTxt){const v=$('<button class="btn-voice">🔊 Écouter le texte</button>');v.onclick=()=>say(readTxt);card.append(v)}
+ const area=$("<div></div>");card.append(area);
+ const msg=$('<div class="msg"></div>');card.append(msg);
+ const ok=$('<button class="btn-main">✅ Vérifier</button>');card.append(ok);
+ let tries=0;const t0=Date.now();
+ const check=R[e.type](e,area,k);
+ ok.onclick=()=>{const r=check();tries++;
+  const st=ST[k]=ST[k]||{fails:0,done:0,time:0,last:""};
+  if(r){const s=Math.max(1,4-tries);S[k]=Math.max(S[k]||0,s);st.done++;st.time+=Math.round((Date.now()-t0)/1000);st.last=new Date().toISOString().slice(0,10);(DAY[st.last]=DAY[st.last]||{n:0,t:0}).n++;DAY[st.last].t+=Math.round((Date.now()-t0)/1000);save();
+   msg.innerHTML="🎉 Bravo ! "+"⭐".repeat(s);ok.textContent="Exercice suivant ➡";
+   ok.onclick=()=>k+1<E.length?play(k+1):home();win(s);setTimeout(()=>say(["Super !","Bravo !","Génial !"][s-1]||"Bravo !"),700)}
+  else{st.fails++;save();msg.textContent="🤔 Pas tout à fait, regarde les erreurs et essaie encore !";beep([220,180],.15)}}
+};
+const R={
+order(e,area){let seq=[];const items=shuffle(e.items.map((t,i)=>({t,i})));
+ const btns=items.map(it=>{const b=$(`<button class="item"><span class="num empty"></span>${it.t}</button>`);
+  b.onclick=()=>{const p=seq.indexOf(it);if(p>=0)seq.splice(p,1);else seq.push(it);draw()};area.append(b);return b});
+ function draw(){btns.forEach((b,j)=>{b.className="item";const p=seq.indexOf(items[j]),n=b.firstChild;n.textContent=p>=0?p+1:"";n.className="num"+(p>=0?"":" empty")})}
+ return()=>{draw();let good=seq.length==items.length;items.forEach((it,j)=>{const p=seq.indexOf(it);if(p!=it.i){good=false;if(p>=0)btns[j].classList.add("ko")}else btns[j].classList.add("ok")});return good}},
+qcm(e,area){const sel=[];const ops=[];
+ e.qs.forEach((q,qi)=>{area.append($(`<div class="q">${q.q}</div>`));ops[qi]=[];
+  q.o.forEach((o,oi)=>{const b=$(`<button class="opt">${o}</button>`);b.onclick=()=>{sel[qi]=oi;ops[qi].forEach((x,j)=>{x.className="opt"+(j==oi?" sel":"")})};ops[qi].push(b);area.append(b)})});
+ return()=>{let all=true;e.qs.forEach((q,qi)=>{ops[qi].forEach((b,j)=>{b.className="opt";if(sel[qi]==j)b.classList.add(j==q.a?"ok":"ko")});if(sel[qi]!=q.a)all=false;else if(q.clue&&!area.querySelector(".clue"+qi)){area.append($(`<div class="clue clue${qi}">🔎 ${q.clue}</div>`))}});return all}},
+hl(e,area){const ws=[];const div=$('<div class="text"></div>');
+ e.text.split(/(\[\[.*?\]\])/).forEach(p=>{const c=p.startsWith("[[");p.replace(/\[\[|\]\]/g,"").split(/\s+/).filter(Boolean).forEach(w=>{const s=$(`<span class="w">${w}</span> `);const o={s,c,on:false};s.onclick=()=>{o.on=!o.on;s.className="w"+(o.on?" sel":"")};ws.push(o);div.append(s,document.createTextNode(" "))})});
+ area.append(div);
+ return()=>{let g=true;ws.forEach(o=>{o.s.className="w"+(o.on?" sel":"");if(o.on&&o.c)o.s.classList.add("ok");else if(o.on&&!o.c){o.s.classList.add("ko");g=false}else if(!o.on&&o.c)g=false});return g}},
+fill(e,area){const vals=[];let cur=null;const bank=$('<div class="bank"></div>');const chips=[];
+ const txt=$('<div class="text"></div>');const bl=[];
+ e.text.split(/(\{\d\})/).forEach(p=>{const m=p.match(/\{(\d)\}/);if(m){const i=+m[1];const s=$('<span class="blank">&nbsp;</span>');s.onclick=()=>{if(cur!=null){vals[i]=cur;cur=null}else vals[i]=null;draw()};bl[i]=s;txt.append(s)}else txt.append(document.createTextNode(p))});
+ e.bank.forEach((w,i)=>{const c=$(`<button class="chip">${w}</button>`);c.onclick=()=>{cur=cur===i?null:i;draw()};chips.push(c);bank.append(c)});
+ area.append(bank,txt);area.append($("<small>Touche un mot, puis touche la case où le mettre.</small>"));
+ function draw(){chips.forEach((c,i)=>c.className="chip"+(cur===i?" sel":"")+(vals.includes(i)?" used":""));bl.forEach((s,i)=>{s.className="blank";s.textContent=vals[i]!=null?e.bank[vals[i]]:"\u00a0"})}
+ return()=>{draw();let g=true;bl.forEach((s,i)=>{const good=vals[i]!=null&&e.bank[vals[i]]===e.ans[i];s.classList.add(good?"ok":"ko");if(!good)g=false});return g}},
+cls(e,area){const sel=[];const rows=[];
+ e.items.forEach(([t,a],i)=>{const r=$(`<div class="card" style="margin:8px 0;padding:12px"><div>${t}</div><div class="row"></div></div>`);const bs=e.cats.map((c,ci)=>{const b=$(`<button class="cat">${c}</button>`);b.onclick=()=>{sel[i]=ci;bs.forEach((x,j)=>x.className="cat"+(j==ci?" sel":""))};r.querySelector(".row").append(b);return b});rows.push(r);area.append(r)});
+ area.append($("<span></span>"));
+ return()=>{let g=true;e.items.forEach(([t,a],i)=>{const ok=sel[i]===a;rows[i].style.outline=ok?"4px solid #00b894":(sel[i]==null?"":"4px solid #d63031");if(!ok)g=false});return g}}
+};
+home();
+</script></body></html>
