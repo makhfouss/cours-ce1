@@ -1,4 +1,4 @@
-# Je lis, je comprends ! (CE1)
+# Cours CE1
 
-Application de lecture interactive pour enfant de CE1, adaptée de la fiche « Je lis je comprends niveau CE1 » (INSHEA).
+Application de révisions pour enfant de CE1 : Lecture (« Je lis je comprends », INSHEA), Maths (la monnaie) et Grammaire (le sujet, le verbe).
 Installable sur tablette (PWA), fonctionne hors ligne.
